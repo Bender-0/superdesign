@@ -69,6 +69,11 @@
         "category": "Superdesign"
       },
       {
+        "command": "superdesign.configureGeminiApiKey",
+        "title": "Configure Gemini API Key",
+        "category": "Superdesign"
+      },
+      {
         "command": "superdesign.showChatSidebar",
         "title": "Show Chat Sidebar",
         "category": "Superdesign"
@@ -200,21 +205,32 @@
           "description": "OpenRouter API key for custom agent",
           "scope": "application"
         },
+        "superdesign.geminiApiKey": {
+          "type": "string",
+          "description": "Gemini API key for custom agent",
+          "scope": "application"
+        },
         "superdesign.aiModelProvider": {
           "type": "string",
           "enum": [
             "openai",
             "anthropic",
             "openrouter",
-            "claude-code"
+            "claude-code",
+            "gemini"
           ],
           "default": "anthropic",
-          "description": "AI model provider for custom agent (OpenAI, Anthropic, OpenRouter, or Claude Code - Note: Claude Code should be used via the main LLM Provider setting instead)",
+          "description": "AI model provider for custom agent (OpenAI, Anthropic, OpenRouter, Claude Code, or Gemini)",
           "scope": "application"
         },
         "superdesign.aiModel": {
           "type": "string",
           "description": "Specific AI model to use (e.g., gpt-4o, claude-3-5-sonnet-20241022)",
+          "scope": "application"
+        },
+        "superdesign.geminiModel": {
+          "type": "string",
+          "description": "Specific Gemini model to use (e.g., gemini-2.5-pro, gemini-2.5-flash)",
           "scope": "application"
         }
       }

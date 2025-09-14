@@ -2,6 +2,7 @@ import { streamText, CoreMessage } from 'ai';
 import { createOpenAI } from '@ai-sdk/openai';
 import { createAnthropic } from '@ai-sdk/anthropic';
 import { createOpenRouter } from '@openrouter/ai-sdk-provider';
+import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import * as vscode from 'vscode';
 import * as path from 'path';
 import * as fs from 'fs';
@@ -98,6 +99,8 @@ export class CustomAgentService implements AgentService {
                 effectiveProvider = 'openrouter';
             } else if (specificModel.startsWith('claude-')) {
                 effectiveProvider = 'anthropic';
+            } else if (specificModel.startsWith('gemini-')) {
+                effectiveProvider = 'gemini';
             } else {
                 effectiveProvider = 'openai';
             }
@@ -141,6 +144,23 @@ export class CustomAgentService implements AgentService {
                 const anthropicModel = specificModel || 'claude-3-5-sonnet-20241022';
                 this.outputChannel.appendLine(`Using Anthropic model: ${anthropicModel}`);
                 return anthropic(anthropicModel);
+                
+            case 'gemini':
+                const geminiKey = config.get<string>('geminiApiKey');
+                if (!geminiKey) {
+                    throw new Error('Gemini API key not configured. Please run "Configure Gemini API Key" command.');
+                }
+                
+                this.outputChannel.appendLine(`Gemini API key found: ${geminiKey.substring(0, 12)}...`);
+                
+                const google = createGoogleGenerativeAI({
+                    apiKey: geminiKey
+                });
+                
+                // Use specific model if available, otherwise default to gemini-2.5-pro
+                const geminiModel = specificModel || config.get<string>('geminiModel') || 'gemini-2.5-pro';
+                this.outputChannel.appendLine(`Using Gemini model: ${geminiModel}`);
+                return google(geminiModel);
                 
             case 'claude-code':
                 // This case is handled in the query method before reaching this point
@@ -191,6 +211,9 @@ export class CustomAgentService implements AgentService {
                     break;
                 case 'claude-code':
                     modelName = 'claude-code';
+                    break;
+                case 'gemini':
+                    modelName = 'gemini-2.5-pro';
                     break;
                 case 'anthropic':
                 default:
